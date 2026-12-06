@@ -6,7 +6,7 @@ use super::SettingsApp;
 
 impl SettingsApp {
     pub(crate) fn draw_monitor_tabs(&mut self, ui: &mut egui::Ui, monitors: &[String]) {
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             if ui
                 .selectable_label(self.active_tab == 0, "All displays")
                 .clicked()
@@ -63,7 +63,7 @@ impl SettingsApp {
             }
         });
 
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             ui.label("Mode:");
             let mode = self.monitor_overrides[idx].mode.clone();
 
@@ -98,7 +98,7 @@ impl SettingsApp {
     pub(crate) fn draw_preset_buttons(&mut self, ui: &mut egui::Ui) {
         let current_preset = self.active_curve_display().preset.clone();
 
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             ui.label("Presets:");
             for (id, label) in [
                 ("natural", "Natural"),

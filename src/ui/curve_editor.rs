@@ -38,16 +38,20 @@ impl SettingsApp {
         };
 
         let plot_w = ui.available_width().min(440.0);
+        // Wide enough for what overhangs the plot: a dragged point on top, half
+        // of the "sunset" label on the right.
+        let margin_top = 10.0_f32;
+        let margin_right = 18.0_f32;
         let margin_left = 36.0_f32;
         let margin_bottom = 22.0_f32;
         let plot_h = 180.0_f32;
-        let total = egui::vec2(plot_w, plot_h + margin_bottom + 8.0);
+        let total = egui::vec2(plot_w, margin_top + plot_h + margin_bottom);
 
         let (response, painter) = ui.allocate_painter(total, sense);
 
         let plot_rect = egui::Rect::from_min_size(
-            response.rect.min + egui::vec2(margin_left, 4.0),
-            egui::vec2(plot_w - margin_left - 8.0, plot_h),
+            response.rect.min + egui::vec2(margin_left, margin_top),
+            egui::vec2(plot_w - margin_left - margin_right, plot_h),
         );
 
         painter.rect_filled(plot_rect, 4.0, ui.visuals().extreme_bg_color);
