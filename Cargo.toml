@@ -13,7 +13,9 @@ eframe = { version = "0.37.0", default-features = false, features = [
     "wayland",
     "x11",
 ] }
-tray-icon = "0.26.1"
+# ksni rather than the default libappindicator: that one needs a running GTK main loop, and winit
+# never runs it, so the icon never reached the panel.
+tray-icon = { version = "0.26.1", default-features = false, features = ["ksni"] }
 brightness = { version = "0.8", features = ["blocking"] }
 solar-positioning = { version = "0.6.1", features = ["chrono"] }
 reqwest = { version = "0.13.4", features = ["blocking", "json"] }
@@ -29,10 +31,10 @@ anyhow = "1"
 signal-hook = "0.4"
 
 [target.'cfg(target_os = "linux")'.dependencies]
-gtk = "0.18.2"
 x11rb = { version = "0.14.0", features = ["randr"] }
 ddc = "0.2"
 ddc-i2c = { version = "0.2.2", features = ["with-linux"] }
+zbus = { version = "5", default-features = false, features = ["async-io", "blocking-api"] }
 
 [profile.release]
 opt-level = "z"
@@ -46,5 +48,10 @@ maintainer = "Vianpyro"
 copyright = "2026 Vianpyro"
 section = "utility"
 priority = "optional"
-depends = "$auto"
-assets = [["target/release/sunrise-brightness", "/usr/bin/", "755"]]
+# $auto only sees linked libraries; winit and glutin dlopen the rest.
+depends = "$auto, libegl1, libgl1, libwayland-client0, libwayland-egl1, libxkbcommon0, libxkbcommon-x11-0, libx11-6, libx11-xcb1, libxcursor1, libxi6"
+assets = [
+    ["target/release/sunrise-brightness", "/usr/bin/", "755"],
+    ["sunrise-brightness.desktop", "/usr/share/applications/", "644"],
+    ["sunrise-brightness.svg", "/usr/share/icons/hicolor/scalable/apps/", "644"],
+]

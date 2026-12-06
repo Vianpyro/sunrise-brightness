@@ -11,14 +11,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     file \
     xxd \
     less \
-    # GTK dependencies for Rust ATK bindings
     build-essential \
-    pkg-config \
-    libgtk-3-dev \
-    libappindicator3-dev \
-    libxdo-dev \
-    libssl-dev \
-    libwayland-dev \
     && apt-get -y autoremove \
     && rm -rf /var/lib/apt/lists/*
 

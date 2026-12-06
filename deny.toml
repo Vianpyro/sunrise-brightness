@@ -34,6 +34,11 @@ allow = [
 ]
 confidence-threshold = 0.9
 
+# The tray icon's D-Bus side on Linux: public domain
+[[licenses.exceptions]]
+crate = "ksni"
+allow = ["Unlicense"]
+
 # The fonts egui embeds in the binary (Hack, Ubuntu, Noto emoji): free font licenses, which allow
 # bundling them with software of any license
 [[licenses.exceptions]]

@@ -5,15 +5,16 @@ mod title_bar;
 
 use eframe::egui;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::Ordering;
 use std::time::Duration;
 
 use crate::config::{self, DimMode, SharedState};
 use crate::curve::{BrightnessCurve, MonitorOverride};
+use crate::requests::{Request, Requests};
 
 pub struct SettingsApp {
     pub(crate) state: Arc<SharedState>,
-    pub(crate) menu: Arc<MenuFlags>,
+    pub(crate) requests: Arc<Requests>,
     pub(crate) visible: bool,
     pub(crate) first_frame: bool,
 
@@ -34,11 +35,11 @@ pub struct SettingsApp {
 }
 
 impl SettingsApp {
-    pub fn new(state: Arc<SharedState>, menu: Arc<MenuFlags>) -> Self {
+    pub fn new(state: Arc<SharedState>, requests: Arc<Requests>) -> Self {
         let config = state.config.read().unwrap().clone();
         Self {
             state,
-            menu,
+            requests,
             visible: cfg!(target_os = "linux"),
             first_frame: true,
             lat_input: config
@@ -142,46 +143,40 @@ impl SettingsApp {
     }
 }
 
-/// Tray menu clicks, parked by the menu event handler until the next egui pass.
-///
-/// The handler runs on whatever thread the platform delivers menu events on, so
-/// it only sets a flag and wakes the event loop; the work happens in `logic`.
-#[derive(Default)]
-pub struct MenuFlags {
-    pub open_settings: AtomicBool,
-    pub quit: AtomicBool,
-}
-
 impl eframe::App for SettingsApp {
     /// Runs whether or not the window is shown, so everything that must keep
     /// working while hidden lives here rather than in `ui`.
     fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         if self.first_frame {
             self.first_frame = false;
-            // On Windows, hide to tray on startup. On Linux, the tray
-            // may not work (GNOME/Wayland), so show the window directly.
+            // Start hidden in the tray. On Linux the window only exists once
+            // it is asked for, see `run` in main.rs.
             #[cfg(not(target_os = "linux"))]
             ctx.send_viewport_cmd(egui::ViewportCommand::Visible(false));
         }
 
-        // Closing the root viewport makes `run_native` return, so `main` ends
-        // normally and drops the GL context, window and tray icon in order.
-        // The flag stays set so the close request below is never cancelled.
-        if self.menu.quit.load(Ordering::Relaxed) {
-            ctx.send_viewport_cmd(egui::ViewportCommand::Close);
-            ctx.request_repaint();
-            return;
+        match self.requests.take() {
+            // Closing the root viewport makes `run_native` return, so `main` ends
+            // normally and drops the GL context, window and tray icon in order.
+            // Quit is never consumed, so the close below is never cancelled.
+            Some(Request::Quit) => {
+                ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+                ctx.request_repaint();
+                return;
+            }
+            Some(Request::OpenSettings) => {
+                // Already on screen, it may hold unsaved edits.
+                if !self.visible {
+                    self.load_fields_from_config();
+                    self.visible = true;
+                }
+                ctx.send_viewport_cmd(egui::ViewportCommand::Visible(true));
+                ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
+            }
+            None => {}
         }
 
-        if self.menu.open_settings.swap(false, Ordering::Relaxed) {
-            self.load_fields_from_config();
-            self.visible = true;
-            ctx.send_viewport_cmd(egui::ViewportCommand::Visible(true));
-            ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
-        }
-
-        // On Linux the window is the app, so its close goes through and quits.
-        // Elsewhere it only hides to the tray.
+        // On Linux the close goes through, and `main` keeps the tray.
         #[cfg(not(target_os = "linux"))]
         if ctx.input(|i| i.viewport().close_requested()) {
             ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);

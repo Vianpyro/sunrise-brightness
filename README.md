@@ -14,7 +14,7 @@ Automatically adjusts your screen brightness throughout the day based on the sun
 - **Weather adaptation**: dims your screens when it's cloudy or rainy using Open-Meteo's free forecast (no API key)
 - **Interactive curve editor**: drag control points to customize your brightness profile, with 7 presets (Natural, Linear, Night Owl, Relax, Cinema, Paper, Early Bird)
 - **Per-monitor support**: set each display to follow the global curve, apply an offset, use a fully custom curve, or be ignored entirely
-- **System tray**: runs silently in the background, opens a settings panel on click
+- **System tray**: runs silently in the background, opens a settings panel on click. On GNOME, the tray needs the [AppIndicator extension](https://extensions.gnome.org/extension/615/appindicator-support/), which Ubuntu ships; on a desktop without a tray, the window opens at launch and closing it quits
 - **Auto-start**: optional launch on boot
 - **Auto-update check**: notifies you when a new version is available on GitHub
 
@@ -25,7 +25,7 @@ Automatically adjusts your screen brightness throughout the day based on the sun
 Download the `.deb` from the [latest release](https://github.com/Vianpyro/sunrise-brightness/releases/latest) and install:
 
 ```bash
-sudo dpkg -i sunrise-brightness_*.deb
+sudo apt install ./sunrise-brightness_*.deb
 ```
 
 This automatically installs the binary to `/usr/bin/` and pulls in runtime dependencies.
@@ -36,7 +36,7 @@ Download the binary from the [latest release](https://github.com/Vianpyro/sunris
 
 ```bash
 # Install runtime dependencies
-sudo apt install libgtk-3-0 libxdo3 libappindicator3-1 libssl3
+sudo apt install libegl1 libgl1 libwayland-client0 libwayland-egl1 libxkbcommon0 libxkbcommon-x11-0 libx11-6 libx11-xcb1 libxcursor1 libxi6
 
 # Install the binary
 sudo install -m 755 sunrise-brightness-linux /usr/local/bin/sunrise-brightness
@@ -113,7 +113,7 @@ With Nix, `nix develop` gives a shell with the toolchain and every library, and 
 
 ```bash
 # Linux: install build dependencies
-sudo apt install build-essential pkg-config libgtk-3-dev libappindicator3-dev libxdo-dev libssl-dev libwayland-dev
+sudo apt install build-essential
 
 # Build
 cargo build --release
