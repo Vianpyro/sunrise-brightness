@@ -51,7 +51,7 @@ pub fn build(requests: &Arc<Requests>) -> Result<TrayIcon> {
         .with_id("sunrise-brightness")
         .with_menu(Box::new(menu))
         .with_title("Sunrise Brightness")
-        .with_tooltip(format!("Sunrise Brightness v{}", config::VERSION))
+        .with_tooltip(config::TITLE)
         .with_icon(sun_icon())
         .build()?)
 }

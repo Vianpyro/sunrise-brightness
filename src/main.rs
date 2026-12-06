@@ -78,6 +78,7 @@ fn open_window(state: &Arc<SharedState>, requests: &Arc<Requests>) -> Result<()>
         viewport: egui::ViewportBuilder::default()
             // The .desktop file's name: how a Linux taskbar finds the icon.
             .with_app_id("sunrise-brightness")
+            .with_title(config::TITLE)
             .with_inner_size([480.0, 640.0])
             .with_decorations(cfg!(target_os = "linux"))
             .with_resizable(false)

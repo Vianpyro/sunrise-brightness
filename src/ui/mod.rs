@@ -201,8 +201,14 @@ impl eframe::App for SettingsApp {
         let mut should_close = false;
 
         egui::CentralPanel::default().show(ui, |ui| {
-            should_close = self.draw_title_bar(ui, &ctx);
-            ui.separator();
+            // On Linux the window manager draws the title bar.
+            #[cfg(target_os = "linux")]
+            self.draw_update_button(ui, &ctx);
+            #[cfg(not(target_os = "linux"))]
+            {
+                should_close = self.draw_title_bar(ui, &ctx);
+                ui.separator();
+            }
 
             egui::ScrollArea::vertical().show(ui, |ui| {
                 let (lat_ok, lon_ok) = self.draw_settings(ui);

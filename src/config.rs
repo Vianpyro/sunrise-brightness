@@ -9,6 +9,7 @@ use std::sync::atomic::{AtomicBool, AtomicU32};
 use crate::curve::{BrightnessCurve, MonitorOverride};
 
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+pub const TITLE: &str = concat!("Sunrise Brightness v", env!("CARGO_PKG_VERSION"));
 pub const REPO_URL: &str = "https://github.com/Vianpyro/sunrise-brightness";
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
