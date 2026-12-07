@@ -15,7 +15,7 @@ eframe = { version = "0.37.0", default-features = false, features = [
 ] }
 # ksni rather than the default libappindicator: that one needs a running GTK main loop, and winit
 # never runs it, so the icon never reached the panel.
-tray-icon = { version = "0.26.1", default-features = false, features = ["ksni"] }
+tray-icon = { version = "0.27.0", default-features = false, features = ["ksni"] }
 brightness = { version = "0.8", features = ["blocking"] }
 solar-positioning = { version = "0.6.1", features = ["chrono"] }
 reqwest = { version = "0.13.4", features = ["blocking", "json"] }
